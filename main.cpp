@@ -84,10 +84,27 @@ void register_account_guest(){
 }
 
 void organizer_panel() {
-
+	int choice{};
+	system("cls");
+	display();
+	cout << "1. VIEW EVENTS\n";
+    cout << "2. ADD EVENTS\n";
+    cout << "3. VIEW ALL BOOKINGS\n";
+    cout << "4. CHECK EARNINGS\n";
+	cout << "5. EXIT\n";
+    cout << "ENTER ACTION(1-5): "; cin>>choice;
 }
 
 void guest_panel() {
+	int choice{};
+	system("cls");
+	display();
+	cout << "1. VIEW AVAILABLE EVENTS\n";
+    cout << "2. BOOK A TICKET\n";
+    cout << "3. VIEW ALL BOOKINGS\n";
+    cout << "4. DEPOSIT MONEY\n";
+	cout << "5. EXIT\n";
+    cout << "ENTER ACTION(1-5): "; cin>>choice;
 
 }
 
@@ -100,7 +117,7 @@ int main(){
 		cout<<"1. LOGIN"<<endl;
 		cout<<"2. CREATE ACCOUNT"<<endl;
 		cout<<"3. EXIT"<<endl;
-		cout<<"ENTER ACTION: "; cin>>choice;
+		cout<<"ENTER ACTION(1-3): "; cin>>choice;
 
 		if (choice == 1) {
 			system("cls");
@@ -109,7 +126,7 @@ int main(){
 			cout<<"LOGIN AS\n";
 			cout<<"1. CUSTOMER/GUEST\n";
 			cout<<"2. ORGANIZER\n";
-			cout<<"ENTER ACTION: "; cin>>login_choice;
+			cout<<"ENTER ACTION(1-2): "; cin>>login_choice;
 
 			if (login_choice == 1) {
 				system("cls");
@@ -121,7 +138,7 @@ int main(){
 				else {
 					system("cls");
 					cout<<"LOGIN SUCCESSFUL!\n";
-				
+					guest_panel();		
 				}
 			
 			}
@@ -136,7 +153,7 @@ int main(){
 				else {
 					system("cls");
 					cout<<"LOGIN SUCCESSFUL!\n";
-				
+					organizer_panel();
 				}
 			
 			}
@@ -150,7 +167,7 @@ int main(){
 			cout<<"REGISTER AS\n";
 			cout<<"1. CUSTOMER/GUEST\n";
 			cout<<"2. ORGANIZER\n";
-			cout<<"ENTER ACTION: "; cin>>register_choice;
+			cout<<"ENTER ACTION(1-2): "; cin>>register_choice;
 
 			if (register_choice == 1) {
 				register_account_guest();
