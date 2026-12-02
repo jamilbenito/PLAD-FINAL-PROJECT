@@ -54,7 +54,38 @@ bool logging_in_guest(){
 	
 }
 
+//organizer panel functions
+bool add_events(){
+	system("cls");
+	display();
+
+	string event_name{};
+	double event_price{};
+
+	cout<<"ENTER EVENT NAME: "; cin>>event_name;
+	cout<<"ENTER PRICE: "; cin>>event_price;
+
+	ofstream file;
+	file.open(event_name + "_event" + ".txt");
+	file << event_name << endl << event_price;
+	file.close();
+	return true;
+}
+
+void display_events(){
+	return;
+}
+
+void view_all_bookings(){
+	return;
+}
+void check_earnings(){
+
+}
+
+
 void register_account_organizer(){
+	system("cls");
 	display();
 	string username, password;
 	cout<<"ENTER USERNAME: "; cin>>username;
@@ -65,11 +96,13 @@ void register_account_organizer(){
 	file << username<< endl << password;
 	file.close();
 	cout<<"REGISTERED SUCCCESSFULLY!\n";
+	system("pause");
 	system("cls");
 
 }
 
 void register_account_guest(){
+	system("cls");
 	display();
 	string username, password;
 	cout<<"ENTER USERNAME: "; cin>>username;
@@ -80,19 +113,51 @@ void register_account_guest(){
 	file << username<< endl << password;
 	file.close();
 	cout<<"REGISTERED SUCCCESSFULLY!\n";
+	system("pause");
 	system("cls");
 }
 
 void organizer_panel() {
-	int choice{};
-	system("cls");
-	display();
-	cout << "1. VIEW EVENTS\n";
-    cout << "2. ADD EVENTS\n";
-    cout << "3. VIEW ALL BOOKINGS\n";
-    cout << "4. CHECK EARNINGS\n";
-	cout << "5. EXIT\n";
-    cout << "ENTER ACTION(1-5): "; cin>>choice;
+	while (true)
+	{
+		int choice{};
+		system("cls");
+		display();
+		cout << "1. VIEW EVENTS\n";
+    	cout << "2. ADD EVENTS\n";
+    	cout << "3. VIEW ALL BOOKINGS\n";
+    	cout << "4. CHECK EARNINGS\n";
+		cout << "5. LOGOUT\n";
+    	cout << "ENTER ACTION(1-5): "; cin>>choice;
+
+		if (choice == 1) {
+			display_events();
+		}
+		else if(choice == 2) {
+			bool add_event = add_events();
+			if (add_event == true) {
+				cout<<"EVENT ADDED SUCCESSFULLY!"<<endl;
+				system("pause");
+			}
+			else {
+				cout<<"FAILED!"<<endl;
+			}
+		}
+		else if(choice == 3) {
+			return;
+		}
+		else if(choice == 4) {
+			return;
+		}
+		else if (choice == 5) {
+			system("cls");
+			break;
+		}
+		else {
+			return;
+		}
+	}
+	
 }
 
 void guest_panel() {
@@ -103,7 +168,7 @@ void guest_panel() {
     cout << "2. BOOK A TICKET\n";
     cout << "3. VIEW ALL BOOKINGS\n";
     cout << "4. DEPOSIT MONEY\n";
-	cout << "5. EXIT\n";
+	cout << "5. LOGOUT\n";
     cout << "ENTER ACTION(1-5): "; cin>>choice;
 
 }
@@ -134,10 +199,12 @@ int main(){
 				if (!status_one) {
 					system("cls");
 					cout<<"LOGIN FAILED, TRY AGAIN!\n";
+					system("pause");
 				}
 				else {
 					system("cls");
 					cout<<"LOGIN SUCCESSFUL!\n";
+					system("pause");
 					guest_panel();		
 				}
 			
@@ -148,11 +215,13 @@ int main(){
 				if (!status_two) {
 					system("cls");
 					cout<<"LOGIN FAILED, TRY AGAIN!\n";
+					system("pause");
 				
 				}
 				else {
 					system("cls");
 					cout<<"LOGIN SUCCESSFUL!\n";
+					system("pause");
 					organizer_panel();
 				}
 			
