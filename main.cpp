@@ -454,3 +454,87 @@ int main() {
         }
     }
 }
+/* 
+                        ERROR HANDLING */
+
+
+void clear_input() {
+    cin.clear();
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+}
+
+void check_eof() {
+    if (cin.eof()) {
+        cout << "\nInput closed. Exiting.\n";
+        exit(0);
+    }
+}
+
+int read_int(const string& prompt, int min_val, int max_val) {
+    int value{};
+    while (true) {
+        cout << prompt;
+        if (cin >> value) {
+            if (value >= min_val && value <= max_val) {
+                clear_input();
+                return value;
+            }
+            cout << "Please enter a number from " << min_val << " to " << max_val << ".\n";
+        } else {
+            check_eof();
+            cout << "Invalid input! Numbers only, please.\n";
+        }
+        clear_input();
+    }
+}
+
+
+double read_double(const string& prompt, double min_val, double max_val) {
+    double value{};
+    while (true) {
+        cout << prompt;
+        if (cin >> value) {
+            if (value >= min_val && value <= max_val) {
+                clear_input();
+                return value;
+            }
+            cout << "Amount must be from " << min_val << " to " << max_val << ".\n";
+        } else {
+            check_eof();
+            cout << "Invalid input! Numbers only, please.\n";
+        }
+        clear_input();
+    }
+}
+
+string read_line_nonempty(const string& prompt) {
+    string line;
+    while (true) {
+        cout << prompt;
+        if (!getline(cin, line)) {
+            check_eof();
+            cin.clear();
+            continue;
+        }
+        size_t start = line.find_first_not_of(" \t\r\n");
+        if (start != string::npos) {
+            size_t end = line.find_last_not_of(" \t\r\n");
+            return line.substr(start, end - start + 1);
+        }
+        cout << "This field cannot be empty.\n";
+    }
+}
+
+
+bool valid_username(const string& u) {
+    if (u.empty() || u.size() > 20) return false;
+    for (char c : u) {
+        if (!isalnum(static_cast<unsigned char>(c)) && c != '_') return false;
+    }
+    return true;
+}
+
+bool file_exists(const string& filename) {
+    ifstream f(filename);
+    return f.good();
+}
