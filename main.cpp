@@ -1,8 +1,8 @@
 #include <iostream>
 #include <fstream>
 #include <string>
-#include <vector>
 #include <cstdlib>
+#include <limits>
 using namespace std;
 
 // Structs to organize data cleanly
@@ -16,6 +16,34 @@ struct Booking {
     string event_name;
     double price_paid;
 };
+
+int read_int(const string& prompt) {
+    int value;
+    while (true) {
+        cout << prompt;
+        if (cin >> value) {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            return value;
+        }
+        cout << "invalid input! enter a number.\n";
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    }
+}
+
+double read_double(const string& prompt) {
+    double value;
+    while (true) {
+        cout << prompt;
+        if (cin >> value) {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            return value;
+        }
+        cout << "invalid input! enter a valid amount.\n";
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    }
+}
 
 void display() {
     cout << "=============================================\n";
@@ -59,8 +87,10 @@ bool logging_in_organizer(string& logged_in_user) {
     display();
     string username, password, user, pass;
 
-    cout << "Enter username: "; cin >> username;
-    cout << "Enter password: "; cin >> password;
+    cout << "Enter username: ";
+    getline(cin >> ws, username);
+    cout << "Enter password: ";
+    getline(cin, password);
 
     ifstream read(username + "_organizer.txt");
     if (!read.is_open()) return false;
@@ -80,8 +110,10 @@ bool logging_in_guest(string& logged_in_user) {
     display();
     string username, password, user, pass;
 
-    cout << "Enter username: "; cin >> username;
-    cout << "Enter password: "; cin >> password;
+    cout << "Enter username: ";
+    getline(cin >> ws, username);
+    cout << "Enter password: ";
+    getline(cin, password);
 
     ifstream read(username + "_guest.txt");
     if (!read.is_open()) return false;
@@ -102,8 +134,10 @@ void register_account_organizer() {
     system("cls");
     display();
     string username, password;
-    cout << "ENTER USERNAME: "; cin >> username;
-    cout << "ENTER PASSWORD: "; cin >> password;
+    cout << "ENTER USERNAME: ";
+    getline(cin >> ws, username);
+    cout << "ENTER PASSWORD: ";
+    getline(cin, password);
 
     ofstream file(username + "_organizer.txt");
     file << username << '\n' << password << '\n';
@@ -118,8 +152,10 @@ void register_account_guest() {
     system("cls");
     display();
     string username, password;
-    cout << "ENTER USERNAME: "; cin >> username;
-    cout << "ENTER PASSWORD: "; cin >> password;
+    cout << "ENTER USERNAME: ";
+    getline(cin >> ws, username);
+    cout << "ENTER PASSWORD: ";
+    getline(cin, password);
 
     // Save username, password, and starting balance of 0.0
     ofstream file(username + "_guest.txt");
@@ -137,11 +173,9 @@ bool add_events() {
     display();
 
     Event newEvent;
-    cin.ignore();
     cout << "ENTER EVENT NAME: ";
-    getline(cin, newEvent.name);
-    cout << "ENTER PRICE: ";
-    cin >> newEvent.price;
+    getline(cin >> ws, newEvent.name);
+    newEvent.price = read_double("ENTER PRICE: ");
 
     ofstream file("events.txt", ios::app);
     if (file.is_open()) {
@@ -168,7 +202,7 @@ void display_events() {
     cout << "AVAILABLE EVENTS:\n";
     cout << "---------------------------------------------\n";
     while (getline(file, temp.name) && (file >> temp.price)) {
-        file.ignore();
+        file.ignore(numeric_limits<streamsize>::max(), '\n');
         cout << count << ". " << temp.name << " - $" << temp.price << '\n';
         count++;
     }
@@ -196,7 +230,7 @@ void view_all_bookings(const string& filter_guest = "") {
     cout << "---------------------------------------------\n";
 
     while (getline(file, b.guest_username) && getline(file, b.event_name) && (file >> b.price_paid)) {
-        file.ignore();
+        file.ignore(numeric_limits<streamsize>::max(), '\n');
         if (filter_guest.empty() || b.guest_username == filter_guest) {
             cout << count << ". Guest: " << b.guest_username
                  << " | Event: " << b.event_name
@@ -222,7 +256,7 @@ void check_earnings() {
     if (file.is_open()) {
         Booking b;
         while (getline(file, b.guest_username) && getline(file, b.event_name) && (file >> b.price_paid)) {
-            file.ignore();
+            file.ignore(numeric_limits<streamsize>::max(), '\n');
             total_earnings += b.price_paid;
             tickets_sold++;
         }
@@ -241,11 +275,9 @@ void deposit_money(const string& username) {
     display();
 
     double current_balance = get_guest_balance(username);
-    double amount = 0.0;
 
     cout << "CURRENT BALANCE: $" << current_balance << '\n';
-    cout << "ENTER AMOUNT TO DEPOSIT: $";
-    cin >> amount;
+    double amount = read_double("ENTER AMOUNT TO DEPOSIT: $");
 
     if (amount > 0) {
         update_guest_balance(username, current_balance + amount);
@@ -260,20 +292,8 @@ void book_ticket(const string& username) {
     system("cls");
     display();
 
-    // Load events into a vector so the user can pick by number
     ifstream file("events.txt");
-    vector<Event> events;
-    Event temp;
-
-    if (file.is_open()) {
-        while (getline(file, temp.name) && (file >> temp.price)) {
-            file.ignore();
-            events.push_back(temp);
-        }
-        file.close();
-    }
-
-    if (events.empty()) {
+    if (!file.is_open()) {
         cout << "No events available to book!\n";
         system("pause");
         return;
@@ -281,19 +301,42 @@ void book_ticket(const string& username) {
 
     double balance = get_guest_balance(username);
     cout << "YOUR BALANCE: $" << balance << "\n\n";
-    for (size_t i = 0; i < events.size(); i++) {
-        cout << (i + 1) << ". " << events[i].name << " - $" << events[i].price << '\n';
+
+    // First pass: display numbered events and count total
+    Event temp;
+    int total_events = 0;
+    while (getline(file, temp.name) && (file >> temp.price)) {
+        file.ignore(numeric_limits<streamsize>::max(), '\n');
+        total_events++;
+        cout << total_events << ". " << temp.name << " - $" << temp.price << '\n';
     }
+    file.close();
 
-    int choice{};
-    cout << "\nSELECT EVENT NUMBER TO BOOK (0 to cancel): ";
-    cin >> choice;
-
-    if (choice < 1 || choice > static_cast<int>(events.size())) {
+    if (total_events == 0) {
+        cout << "No events available to book!\n";
+        system("pause");
         return;
     }
 
-    Event selected = events[choice - 1];
+    int choice = read_int("\nSELECT EVENT NUMBER TO BOOK (0 to cancel): ");
+    if (choice < 1 || choice > total_events) {
+        return;
+    }
+
+    // Second pass: read up to the selected event
+    Event selected;
+    int index = 0;
+    ifstream file2("events.txt");
+    while (file2.is_open() && getline(file2, temp.name) && (file2 >> temp.price)) {
+        file2.ignore(numeric_limits<streamsize>::max(), '\n');
+        index++;
+        if (index == choice) {
+            selected = temp;
+            break;
+        }
+    }
+    file2.close();
+
     if (balance < selected.price) {
         cout << "INSUFFICIENT BALANCE! Please deposit more money first.\n";
         system("pause");
@@ -317,7 +360,6 @@ void book_ticket(const string& username) {
 // Panels
 void organizer_panel() {
     while (true) {
-        int choice{};
         system("cls");
         display();
         cout << "1. VIEW EVENTS\n";
@@ -325,7 +367,7 @@ void organizer_panel() {
         cout << "3. VIEW ALL BOOKINGS\n";
         cout << "4. CHECK EARNINGS\n";
         cout << "5. LOGOUT\n";
-        cout << "ENTER ACTION(1-5): "; cin >> choice;
+        int choice = read_int("ENTER ACTION(1-5): ");
 
         if (choice == 1) {
             display_events();
@@ -348,12 +390,15 @@ void organizer_panel() {
             system("cls");
             break;
         }
+        else {
+            cout << "INVALID CHOICE!\n";
+            system("pause");
+        }
     }
 }
 
 void guest_panel(const string& username) {
     while (true) {
-        int choice{};
         system("cls");
         display();
         cout << "WELCOME, " << username << " | BALANCE: $" << get_guest_balance(username) << '\n';
@@ -363,7 +408,7 @@ void guest_panel(const string& username) {
         cout << "3. VIEW MY BOOKINGS\n";
         cout << "4. DEPOSIT MONEY\n";
         cout << "5. LOGOUT\n";
-        cout << "ENTER ACTION(1-5): "; cin >> choice;
+        int choice = read_int("ENTER ACTION(1-5): ");
 
         if (choice == 1) {
             display_events();
@@ -381,6 +426,10 @@ void guest_panel(const string& username) {
             system("cls");
             break;
         }
+        else {
+            cout << "INVALID CHOICE!\n";
+            system("pause");
+        }
     }
 }
 
@@ -388,20 +437,18 @@ int main() {
     while (true) {
         system("cls");
         display();
-        int choice{};
         cout << "1. LOGIN\n";
         cout << "2. CREATE ACCOUNT\n";
         cout << "3. EXIT\n";
-        cout << "ENTER ACTION(1-3): "; cin >> choice;
+        int choice = read_int("ENTER ACTION(1-3): ");
 
         if (choice == 1) {
             system("cls");
             display();
-            int login_choice{};
             cout << "LOGIN AS\n";
             cout << "1. CUSTOMER/GUEST\n";
             cout << "2. ORGANIZER\n";
-            cout << "ENTER ACTION(1-2): "; cin >> login_choice;
+            int login_choice = read_int("ENTER ACTION(1-2): ");
 
             if (login_choice == 1) {
                 system("cls");
@@ -431,15 +478,18 @@ int main() {
                     organizer_panel();
                 }
             }
+            else {
+                cout << "INVALID CHOICE!\n";
+                system("pause");
+            }
         }
         else if (choice == 2) {
             system("cls");
             display();
-            int register_choice{};
             cout << "REGISTER AS\n";
             cout << "1. CUSTOMER/GUEST\n";
             cout << "2. ORGANIZER\n";
-            cout << "ENTER ACTION(1-2): "; cin >> register_choice;
+            int register_choice = read_int("ENTER ACTION(1-2): ");
 
             if (register_choice == 1) {
                 register_account_guest();
@@ -447,94 +497,18 @@ int main() {
             else if (register_choice == 2) {
                 register_account_organizer();
             }
+            else {
+                cout << "INVALID CHOICE!\n";
+                system("pause");
+            }
         }
         else if (choice == 3) {
             system("cls");
             return 0;
         }
-    }
-}
-/* 
-                        ERROR HANDLING */
-
-
-void clear_input() {
-    cin.clear();
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-}
-
-void check_eof() {
-    if (cin.eof()) {
-        cout << "\nInput closed. Exiting.\n";
-        exit(0);
-    }
-}
-
-int read_int(const string& prompt, int min_val, int max_val) {
-    int value{};
-    while (true) {
-        cout << prompt;
-        if (cin >> value) {
-            if (value >= min_val && value <= max_val) {
-                clear_input();
-                return value;
-            }
-            cout << "Please enter a number from " << min_val << " to " << max_val << ".\n";
-        } else {
-            check_eof();
-            cout << "Invalid input! Numbers only, please.\n";
+        else {
+            cout << "INVALID CHOICE!\n";
+            system("pause");
         }
-        clear_input();
     }
-}
-
-
-double read_double(const string& prompt, double min_val, double max_val) {
-    double value{};
-    while (true) {
-        cout << prompt;
-        if (cin >> value) {
-            if (value >= min_val && value <= max_val) {
-                clear_input();
-                return value;
-            }
-            cout << "Amount must be from " << min_val << " to " << max_val << ".\n";
-        } else {
-            check_eof();
-            cout << "Invalid input! Numbers only, please.\n";
-        }
-        clear_input();
-    }
-}
-
-string read_line_nonempty(const string& prompt) {
-    string line;
-    while (true) {
-        cout << prompt;
-        if (!getline(cin, line)) {
-            check_eof();
-            cin.clear();
-            continue;
-        }
-        size_t start = line.find_first_not_of(" \t\r\n");
-        if (start != string::npos) {
-            size_t end = line.find_last_not_of(" \t\r\n");
-            return line.substr(start, end - start + 1);
-        }
-        cout << "This field cannot be empty.\n";
-    }
-}
-
-
-bool valid_username(const string& u) {
-    if (u.empty() || u.size() > 20) return false;
-    for (char c : u) {
-        if (!isalnum(static_cast<unsigned char>(c)) && c != '_') return false;
-    }
-    return true;
-}
-
-bool file_exists(const string& filename) {
-    ifstream f(filename);
-    return f.good();
 }
